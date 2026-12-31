@@ -12,6 +12,8 @@ class TravelTimePlannerApp extends StatelessWidget {
       title: 'Travel Time Planner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.system,
       home: const PlannerScreen(),
     );
   }

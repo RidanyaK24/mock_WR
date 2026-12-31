@@ -115,9 +115,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
           children: [
             Text(
               'Make every minute count.',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
             Text(
@@ -154,9 +152,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                   const SizedBox(height: 20),
                   Text(
                     'Travel time',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 10),
                   Row(
@@ -246,18 +242,14 @@ class _TripSummary extends StatelessWidget {
           children: [
             Text(
               'Your trip is planned',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 12),
             Text('${plan.origin} to ${plan.destination}'),
             const SizedBox(height: 16),
             Text(
               'Arrive ${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(plan.arrival))}',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
             Text(localizations.formatMediumDate(plan.arrival)),
           ],
