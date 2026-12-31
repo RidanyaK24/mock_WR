@@ -16,4 +16,17 @@ class TravelTrip {
   final DateTime departureAt;
   final DateTime arrivalAt;
   final DateTime returnDate;
+
+  Duration get travelDuration => arrivalAt.difference(departureAt);
+
+  String get formattedTravelDuration => formatDuration(travelDuration);
+
+  static String formatDuration(Duration duration) {
+    final totalMinutes = duration.inMinutes;
+    final hours = totalMinutes ~/ 60;
+    final minutes = totalMinutes.remainder(60);
+    final hourLabel = hours == 1 ? 'hour' : 'hours';
+    final minuteLabel = minutes == 1 ? 'minute' : 'minutes';
+    return '$hours $hourLabel $minutes $minuteLabel';
+  }
 }

@@ -273,6 +273,27 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
                   onPressed: _chooseArrivalDateTime,
                 ),
                 const SizedBox(height: 12),
+                Card(
+                  key: const Key('trip-duration-summary'),
+                  color: colors.primaryContainer,
+                  child: ListTile(
+                    leading: Icon(
+                      Icons.schedule_rounded,
+                      color: colors.onPrimaryContainer,
+                    ),
+                    title: Text(
+                      'Travel duration',
+                      style: TextStyle(color: colors.onPrimaryContainer),
+                    ),
+                    subtitle: Text(
+                      TravelTrip.formatDuration(
+                        _arrivalAt.difference(_departureAt),
+                      ),
+                      style: TextStyle(color: colors.onPrimaryContainer),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 _DatePickerField(
                   key: const Key('trip-return-date'),
                   label: 'Return date',

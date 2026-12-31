@@ -139,6 +139,7 @@ void main() {
       ),
     );
 
+    expect(find.text('2 hours 0 minutes'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -180));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-trip-button')));
