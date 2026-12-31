@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:travel_time_planner/app.dart';
 import 'package:travel_time_planner/screens/login_screen.dart';
 import 'package:travel_time_planner/screens/planner_screen.dart';
+import 'package:travel_time_planner/screens/registration_screen.dart';
 import 'package:travel_time_planner/screens/splash_screen.dart';
 import 'package:travel_time_planner/screens/welcome_screen.dart';
 
@@ -123,6 +124,92 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('registration validates identity and matching passwords', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: RegistrationScreen()));
+
+    await tester.ensureVisible(find.byKey(const Key('register-submit-button')));
+    await tester.tap(find.byKey(const Key('register-submit-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Name is required.'), findsOneWidget);
+    expect(find.text('Email is required.'), findsOneWidget);
+    expect(find.text('Phone number is required.'), findsOneWidget);
+    expect(find.text('Password is required.'), findsOneWidget);
+    expect(find.text('Confirm password is required.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('registration-name-field')),
+      'Taylor Traveler',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-email-field')),
+      'not-an-email',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-phone-field')),
+      '1234',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-password-field')),
+      'short',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-confirm-password-field')),
+      'does-not-match',
+    );
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('register-submit-button')));
+    await tester.tap(find.byKey(const Key('register-submit-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(find.text('Enter a valid phone number.'), findsOneWidget);
+    expect(find.text('Use at least 8 characters.'), findsOneWidget);
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('registration-email-field')),
+      'taylor@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-phone-field')),
+      '+1 (555) 123-4567',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-password-field')),
+      'securepass1',
+    );
+    await tester.enterText(
+      find.byKey(const Key('registration-confirm-password-field')),
+      'securepass1',
+    );
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('register-submit-button')));
+    await tester.tap(find.byKey(const Key('register-submit-button')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Registration is unavailable in this demo. No details were sent.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('registration links back to login', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RegistrationScreen), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Already have an account? Log in'));
+    await tester.tap(find.text('Already have an account? Log in'));
+    await tester.pumpAndSettle();
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('plans a trip and shows its arrival summary', (tester) async {

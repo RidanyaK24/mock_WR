@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../utils/form_validators.dart';
+import 'registration_screen.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -8,8 +11,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  static final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -22,16 +23,10 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  String? _validateEmail(String? value) {
-    final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Email is required.';
-    if (!_emailPattern.hasMatch(email)) return 'Enter a valid email address.';
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Password is required.';
-    return null;
+  void _openRegistration() {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const RegistrationScreen()));
   }
 
   void _signIn() {
@@ -110,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     labelText: 'Email address',
                                     prefixIcon: Icon(Icons.email_outlined),
                                   ),
-                                  validator: _validateEmail,
+                                  validator: FormValidators.email,
                                 ),
                                 const SizedBox(height: 16),
                                 TextFormField(
@@ -142,7 +137,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     ),
                                   ),
-                                  validator: _validatePassword,
+                                  validator: (value) =>
+                                      FormValidators.requiredField(
+                                        value,
+                                        'Password',
+                                      ),
                                 ),
                                 const SizedBox(height: 12),
                                 Text(
@@ -160,6 +159,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                   style: FilledButton.styleFrom(
                                     minimumSize: const Size.fromHeight(54),
                                   ),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton(
+                                  onPressed: _openRegistration,
+                                  child: const Text('Create an account'),
                                 ),
                               ],
                             ),
