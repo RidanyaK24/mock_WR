@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:travel_time_planner/app.dart';
+import 'package:travel_time_planner/screens/login_screen.dart';
 import 'package:travel_time_planner/screens/planner_screen.dart';
 import 'package:travel_time_planner/screens/splash_screen.dart';
 import 'package:travel_time_planner/screens/welcome_screen.dart';
@@ -67,7 +68,61 @@ void main() {
 
     await tester.tap(find.byKey(const Key('login-button')));
     await tester.pumpAndSettle();
-    expect(find.text('Login is coming soon'), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+  });
+
+  testWidgets('login validates credentials and toggles password visibility', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email is required.'), findsOneWidget);
+    expect(find.text('Password is required.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('login-email-field')),
+      'not-an-email',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login-password-field')),
+      'demo-password',
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('login-email-field')),
+      'traveler@example.com',
+    );
+    await tester.tap(find.byKey(const Key('password-visibility-button')));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(const Key('login-password-field')),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .obscureText,
+      isFalse,
+    );
+
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Sign-in is unavailable in this demo. No credentials were sent.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('plans a trip and shows its arrival summary', (tester) async {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/travel_logo.dart';
 import '../widgets/travel_scene_illustration.dart';
+import 'login_screen.dart';
 import 'planner_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -13,24 +14,9 @@ class WelcomeScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _showLoginNotice(BuildContext context) {
-    return showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        icon: const Icon(Icons.lock_outline_rounded),
-        title: const Text('Login is coming soon'),
-        content: const Text(
-          'Account access is not available in this preview. '
-          'You can start planning without an account.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
+  void _openLogin(BuildContext context) {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const LoginScreen()));
   }
 
   @override
@@ -66,7 +52,7 @@ class WelcomeScreen extends StatelessWidget {
                                   child: _WelcomeContent(
                                     centered: false,
                                     onGetStarted: () => _startPlanning(context),
-                                    onLogin: () => _showLoginNotice(context),
+                                    onLogin: () => _openLogin(context),
                                   ),
                                 ),
                               ],
@@ -79,7 +65,7 @@ class WelcomeScreen extends StatelessWidget {
                                 _WelcomeContent(
                                   centered: true,
                                   onGetStarted: () => _startPlanning(context),
-                                  onLogin: () => _showLoginNotice(context),
+                                  onLogin: () => _openLogin(context),
                                 ),
                               ],
                             ),
