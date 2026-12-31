@@ -2,6 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:travel_time_planner/app.dart';
+import 'package:travel_time_planner/providers/trip_store.dart';
+import 'package:travel_time_planner/screens/app_shell.dart';
+import 'package:travel_time_planner/screens/dashboard_screen.dart';
+import 'package:travel_time_planner/screens/explore_screen.dart';
 import 'package:travel_time_planner/screens/login_screen.dart';
 import 'package:travel_time_planner/screens/planner_screen.dart';
 import 'package:travel_time_planner/screens/registration_screen.dart';
@@ -43,7 +47,63 @@ void main() {
     await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.text('Good day, traveler'), findsOneWidget);
+  });
+
+  testWidgets('dashboard offers upcoming trips, actions and suggestions', (
+    tester,
+  ) async {
+    final tripStore = TripStore();
+    addTearDown(tripStore.dispose);
+    await tester.pumpWidget(
+      TripStoreScope(
+        store: tripStore,
+        child: const MaterialApp(home: AppShell()),
+      ),
+    );
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.text('Good day, traveler'), findsOneWidget);
+    expect(find.text('Upcoming trips'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('No upcoming trips yet'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('No upcoming trips yet'), findsOneWidget);
+    expect(find.text('Quick actions'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Destination inspiration'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Destination inspiration'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('navigation-explore')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExploreScreen), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('navigation-home')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Kyoto'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Kyoto'));
+    await tester.pumpAndSettle();
     expect(find.byType(PlannerScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('planner-destination-field')),
+          )
+          .controller
+          ?.text,
+      'Kyoto',
+    );
   });
 
   testWidgets('welcome layout responds to compact and wide screens', (

@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../models/trip_plan.dart';
 
 class PlannerScreen extends StatefulWidget {
-  const PlannerScreen({super.key});
+  const PlannerScreen({super.key, this.initialDestination});
+
+  final String? initialDestination;
 
   @override
   State<PlannerScreen> createState() => _PlannerScreenState();
@@ -13,7 +15,9 @@ class PlannerScreen extends StatefulWidget {
 class _PlannerScreenState extends State<PlannerScreen> {
   final _formKey = GlobalKey<FormState>();
   final _originController = TextEditingController();
-  final _destinationController = TextEditingController();
+  late final _destinationController = TextEditingController(
+    text: widget.initialDestination,
+  );
   final _hoursController = TextEditingController(text: '1');
   final _minutesController = TextEditingController(text: '30');
 
@@ -121,8 +125,8 @@ class _PlannerScreenState extends State<PlannerScreen> {
             Text(
               'Plan your departure and see when you will arrive.',
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
             Form(
@@ -141,6 +145,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                   ),
                   const SizedBox(height: 14),
                   TextFormField(
+                    key: const Key('planner-destination-field'),
                     controller: _destinationController,
                     textCapitalization: TextCapitalization.words,
                     decoration: const InputDecoration(

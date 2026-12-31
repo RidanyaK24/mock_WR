@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widgets/travel_logo.dart';
 import '../widgets/travel_scene_illustration.dart';
+import 'app_shell.dart';
 import 'login_screen.dart';
-import 'planner_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   void _startPlanning(BuildContext context) {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const PlannerScreen()),
+      MaterialPageRoute<void>(builder: (_) => const AppShell()),
     );
   }
 
