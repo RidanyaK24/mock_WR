@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/planner_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 class TravelTimePlannerApp extends StatelessWidget {
@@ -14,7 +14,7 @@ class TravelTimePlannerApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
-      home: const PlannerScreen(),
+      home: const SplashScreen(),
     );
   }
 }
