@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:travel_time_planner/app.dart';
+import 'package:travel_time_planner/models/travel_trip.dart';
 import 'package:travel_time_planner/models/transport_mode.dart';
 import 'package:travel_time_planner/providers/trip_store.dart';
 import 'package:travel_time_planner/screens/app_shell.dart';
@@ -12,6 +13,7 @@ import 'package:travel_time_planner/screens/planner_screen.dart';
 import 'package:travel_time_planner/screens/registration_screen.dart';
 import 'package:travel_time_planner/screens/splash_screen.dart';
 import 'package:travel_time_planner/screens/trip_creation_screen.dart';
+import 'package:travel_time_planner/screens/trip_itinerary_screen.dart';
 import 'package:travel_time_planner/screens/welcome_screen.dart';
 
 void main() {
@@ -269,6 +271,45 @@ void main() {
     expect(returnPicker.firstDate.year, minimumReturnDate.year);
     expect(returnPicker.firstDate.month, minimumReturnDate.month);
     expect(returnPicker.firstDate.day, minimumReturnDate.day);
+  });
+
+  testWidgets('saved trips open a detailed itinerary', (tester) async {
+    final tripStore = TripStore()
+      ..addTrip(
+        TravelTrip(
+          id: 'overnight-train',
+          name: 'Overnight train',
+          origin: 'Paris',
+          destination: 'Rome',
+          departureAt: DateTime(2026, 12, 31, 23, 30),
+          arrivalAt: DateTime(2027, 1, 1, 1, 15),
+          returnDate: DateTime(2027, 1, 2),
+          transportMode: TransportMode.train,
+        ),
+      );
+    addTearDown(tripStore.dispose);
+
+    await tester.pumpWidget(
+      TripStoreScope(
+        store: tripStore,
+        child: const MaterialApp(home: AppShell()),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('navigation-trips')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Overnight train'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TripItineraryScreen), findsOneWidget);
+    expect(find.text('Travel itinerary'), findsOneWidget);
+    expect(find.text('Paris to Rome'), findsOneWidget);
+    expect(find.text('Paris'), findsOneWidget);
+    expect(find.text('Rome'), findsOneWidget);
+    expect(find.textContaining('11:30 PM'), findsOneWidget);
+    expect(find.textContaining('1:15 AM'), findsOneWidget);
+    expect(find.text('Train'), findsOneWidget);
+    expect(find.text('1 hour 45 minutes'), findsOneWidget);
+    expect(find.text('Return date'), findsOneWidget);
   });
 
   testWidgets(

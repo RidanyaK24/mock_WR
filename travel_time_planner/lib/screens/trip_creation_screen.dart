@@ -4,6 +4,7 @@ import '../models/travel_trip.dart';
 import '../models/transport_mode.dart';
 import '../providers/trip_store.dart';
 import '../utils/form_validators.dart';
+import '../widgets/transport_mode_icon.dart';
 
 class TripCreationScreen extends StatefulWidget {
   const TripCreationScreen({
@@ -305,7 +306,7 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
                   children: TransportMode.values.map((mode) {
                     return ChoiceChip(
                       key: Key('transport-mode-${mode.name}'),
-                      avatar: Icon(_transportIcon(mode), size: 18),
+                      avatar: Icon(transportModeIcon(mode), size: 18),
                       label: Text(mode.label),
                       selected: _transportMode == mode,
                       onSelected: (_) => setState(() {
@@ -341,14 +342,6 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
     );
   }
 }
-
-IconData _transportIcon(TransportMode mode) => switch (mode) {
-  TransportMode.bus => Icons.directions_bus_rounded,
-  TransportMode.train => Icons.train_rounded,
-  TransportMode.flight => Icons.flight_rounded,
-  TransportMode.car => Icons.directions_car_rounded,
-  TransportMode.bike => Icons.pedal_bike_rounded,
-};
 
 class _DatePickerField extends StatelessWidget {
   const _DatePickerField({

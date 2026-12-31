@@ -4,9 +4,14 @@ import '../models/travel_trip.dart';
 import '../providers/trip_store.dart';
 
 class TripsScreen extends StatelessWidget {
-  const TripsScreen({super.key, required this.onPlanTrip});
+  const TripsScreen({
+    super.key,
+    required this.onPlanTrip,
+    required this.onSelectTrip,
+  });
 
   final VoidCallback onPlanTrip;
+  final ValueChanged<TravelTrip> onSelectTrip;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +33,9 @@ class TripsScreen extends StatelessWidget {
           if (trips.isEmpty)
             _NoTripsState(onPlanTrip: onPlanTrip)
           else
-            ...trips.map((trip) => _TripCard(trip: trip)),
+            ...trips.map(
+              (trip) => _TripCard(trip: trip, onTap: () => onSelectTrip(trip)),
+            ),
         ],
       ),
     );
@@ -77,9 +84,10 @@ class _NoTripsState extends StatelessWidget {
 }
 
 class _TripCard extends StatelessWidget {
-  const _TripCard({required this.trip});
+  const _TripCard({required this.trip, required this.onTap});
 
   final TravelTrip trip;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -100,6 +108,7 @@ class _TripCard extends StatelessWidget {
         subtitle: Text('${trip.origin} to ${trip.destination}\n$date'),
         isThreeLine: true,
         trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: onTap,
       ),
     );
   }

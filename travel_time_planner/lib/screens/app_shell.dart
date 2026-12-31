@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/travel_trip.dart';
 import 'dashboard_screen.dart';
 import 'explore_screen.dart';
 import 'trip_creation_screen.dart';
+import 'trip_itinerary_screen.dart';
 import 'trips_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -23,6 +25,12 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
+  void _openItinerary(TravelTrip trip) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TripItineraryScreen(trip: trip)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
@@ -37,7 +45,7 @@ class _AppShellState extends State<AppShell> {
         onSelectDestination: (destination) =>
             _openPlan(destination: destination),
       ),
-      TripsScreen(onPlanTrip: () => _openPlan()),
+      TripsScreen(onPlanTrip: () => _openPlan(), onSelectTrip: _openItinerary),
       TripCreationScreen(
         key: ValueKey(_suggestedDestination),
         initialDestination: _suggestedDestination,
