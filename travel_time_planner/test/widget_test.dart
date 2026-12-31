@@ -84,6 +84,21 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('navigation-explore')));
     await tester.pumpAndSettle();
     expect(find.byType(ExploreScreen), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('destination-search-field')),
+      'Canada',
+    );
+    await tester.tap(find.text('Banff'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('planner-destination-field')),
+          )
+          .controller
+          ?.text,
+      'Banff',
+    );
     await tester.tap(find.byKey(const ValueKey('navigation-home')));
     await tester.pumpAndSettle();
 
@@ -105,6 +120,54 @@ void main() {
       'Kyoto',
     );
   });
+
+  testWidgets(
+    'destination search filters city and country and shows empty state',
+    (tester) async {
+      String? selectedDestination;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ExploreScreen(
+              onSelectDestination: (destination) {
+                selectedDestination = destination;
+              },
+            ),
+          ),
+        ),
+      );
+
+      final searchField = find.byKey(const Key('destination-search-field'));
+      await tester.enterText(searchField, 'can');
+      expect(tester.widget<TextField>(searchField).controller?.text, 'can');
+      await tester.pump();
+      expect(
+        find.text('1 place found'),
+        findsOneWidget,
+      );
+      expect(find.text('Banff'), findsOneWidget);
+      expect(find.text('Kyoto'), findsNothing);
+
+      await tester.enterText(searchField, 'iceland');
+      await tester.pump();
+      expect(find.text('Reykjavik'), findsOneWidget);
+      expect(find.text('Lisbon'), findsNothing);
+
+      await tester.enterText(searchField, 'Atlantis');
+      await tester.pump();
+      expect(find.text('No destinations found'), findsOneWidget);
+      expect(
+        find.text('Try a different city or country name.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('clear-destination-search')));
+      await tester.pumpAndSettle();
+      expect(find.text('Popular destinations'), findsOneWidget);
+      await tester.tap(find.text('Kyoto'));
+      expect(selectedDestination, 'Kyoto');
+    },
+  );
 
   testWidgets('welcome layout responds to compact and wide screens', (
     tester,
