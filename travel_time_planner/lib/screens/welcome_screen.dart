@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../widgets/travel_logo.dart';
+import '../widgets/travel_scene_illustration.dart';
 import 'planner_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -12,116 +13,194 @@ class WelcomeScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _showLoginNotice(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.lock_outline_rounded),
+        title: const Text('Login is coming soon'),
+        content: const Text(
+          'Account access is not available in this preview. '
+          'You can start planning without an account.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 32),
-              children: [
-                Center(
-                  child: TravelLogo(
-                    size: 112,
-                    foregroundColor: colors.primary,
-                    backgroundColor: colors.primaryContainer,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                Text(
-                  'Your next journey,\nright on time.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall?.copyWith(fontSize: 30),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Plan when to leave, add your travel time, '
-                  'and know when you will arrive.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 28),
-                Card(
-                  color: colors.surfaceContainerLow,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Column(
-                      children: const [
-                        _WelcomeFeature(
-                          icon: Icons.route_rounded,
-                          title: 'Set your route',
-                          subtitle: 'Add a starting point and destination.',
-                        ),
-                        _WelcomeFeature(
-                          icon: Icons.schedule_rounded,
-                          title: 'Choose your departure',
-                          subtitle: 'Pick the date and time that works for you.',
-                        ),
-                        _WelcomeFeature(
-                          icon: Icons.event_available_rounded,
-                          title: 'See your arrival',
-                          subtitle: 'Get an instant arrival-time estimate.',
-                        ),
-                      ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= 820;
+            final padding = EdgeInsets.symmetric(
+              horizontal: isWide ? 36 : 22,
+              vertical: isWide ? 28 : 20,
+            );
+
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1120),
+                    child: Padding(
+                      padding: padding,
+                      child: isWide
+                          ? Row(
+                              children: [
+                                const Expanded(
+                                  flex: 11,
+                                  child: TravelSceneIllustration(),
+                                ),
+                                const SizedBox(width: 64),
+                                Expanded(
+                                  flex: 9,
+                                  child: _WelcomeContent(
+                                    centered: false,
+                                    onGetStarted: () => _startPlanning(context),
+                                    onLogin: () => _showLoginNotice(context),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const TravelSceneIllustration(),
+                                const SizedBox(height: 26),
+                                _WelcomeContent(
+                                  centered: true,
+                                  onGetStarted: () => _startPlanning(context),
+                                  onLogin: () => _showLoginNotice(context),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: () => _startPlanning(context),
-                  icon: const Icon(Icons.arrow_forward_rounded),
-                  label: const Text('Plan a journey'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  'Simple planning. Smoother travels.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-class _WelcomeFeature extends StatelessWidget {
-  const _WelcomeFeature({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
+class _WelcomeContent extends StatelessWidget {
+  const _WelcomeContent({
+    required this.centered,
+    required this.onGetStarted,
+    required this.onLogin,
   });
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
+  final bool centered;
+  final VoidCallback onGetStarted;
+  final VoidCallback onLogin;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textAlignment = centered ? TextAlign.center : TextAlign.start;
+    final crossAxisAlignment = centered
+        ? CrossAxisAlignment.center
+        : CrossAxisAlignment.start;
 
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: colors.primaryContainer,
-        foregroundColor: colors.onPrimaryContainer,
-        child: Icon(icon),
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: crossAxisAlignment,
+      children: [
+        Row(
+          mainAxisAlignment: centered
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
+          children: [
+            TravelLogo(
+              size: 44,
+              foregroundColor: colors.primary,
+              backgroundColor: colors.primaryContainer,
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                'TRAVEL TIME PLANNER',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: colors.primary,
+                  letterSpacing: 1.1,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 26),
+        Text(
+          'Every trip,\nright on time.',
+          textAlign: textAlignment,
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontSize: centered ? 38 : 46,
+            height: 1.08,
+            letterSpacing: -1.2,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Make the most of every journey. Choose your route and departure, '
+          'then get a clear arrival-time estimate before you go.',
+          textAlign: textAlignment,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 28),
+        Row(
+          children: [
+            Expanded(
+              child: FilledButton.icon(
+                key: const Key('get-started-button'),
+                onPressed: onGetStarted,
+                icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                label: const Text('Get Started'),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: OutlinedButton.icon(
+                key: const Key('login-button'),
+                onPressed: onLogin,
+                icon: const Icon(Icons.login_rounded, size: 18),
+                label: const Text('Login'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(54),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Plan locally. Travel confidently.',
+          textAlign: textAlignment,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }

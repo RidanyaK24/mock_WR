@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:travel_time_planner/app.dart';
 import 'package:travel_time_planner/screens/planner_screen.dart';
 import 'package:travel_time_planner/screens/splash_screen.dart';
+import 'package:travel_time_planner/screens/welcome_screen.dart';
 
 void main() {
-  testWidgets('uses Material 3 themes for light and dark modes', (tester) async {
+  testWidgets('uses Material 3 themes for light and dark modes', (
+    tester,
+  ) async {
     await tester.pumpWidget(const TravelTimePlannerApp());
 
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
@@ -29,16 +32,42 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
-    expect(find.text('Your next journey,\nright on time.'), findsOneWidget);
+    expect(find.text('Every trip,\nright on time.'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Plan a journey'),
+      find.text('Get Started'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('Plan a journey'));
+    await tester.tap(find.text('Get Started'));
     await tester.pumpAndSettle();
 
     expect(find.byType(PlannerScreen), findsOneWidget);
+  });
+
+  testWidgets('welcome layout responds to compact and wide screens', (
+    tester,
+  ) async {
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    for (final size in [const Size(390, 844), const Size(1200, 900)]) {
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Get Started'), findsOneWidget);
+      expect(find.text('Login'), findsOneWidget);
+      final exception = tester.takeException();
+      expect(exception, isNull, reason: 'layout at $size');
+    }
+
+    await tester.tap(find.byKey(const Key('login-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Login is coming soon'), findsOneWidget);
   });
 
   testWidgets('plans a trip and shows its arrival summary', (tester) async {
