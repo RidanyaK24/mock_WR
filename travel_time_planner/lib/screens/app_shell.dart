@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_screen.dart';
 import 'explore_screen.dart';
-import 'planner_screen.dart';
+import 'trip_creation_screen.dart';
 import 'trips_screen.dart';
 
 class AppShell extends StatefulWidget {
@@ -38,9 +38,15 @@ class _AppShellState extends State<AppShell> {
             _openPlan(destination: destination),
       ),
       TripsScreen(onPlanTrip: () => _openPlan()),
-      PlannerScreen(
+      TripCreationScreen(
         key: ValueKey(_suggestedDestination),
         initialDestination: _suggestedDestination,
+        onTripCreated: () {
+          setState(() {
+            _selectedIndex = 0;
+            _suggestedDestination = null;
+          });
+        },
       ),
     ];
 
@@ -74,7 +80,7 @@ class _AppShellState extends State<AppShell> {
             key: ValueKey('navigation-plan'),
             icon: Icon(Icons.add_location_alt_outlined),
             selectedIcon: Icon(Icons.add_location_alt_rounded),
-            label: 'Plan',
+            label: 'Plan a trip',
           ),
         ],
       ),

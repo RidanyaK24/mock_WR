@@ -10,6 +10,7 @@ import 'package:travel_time_planner/screens/login_screen.dart';
 import 'package:travel_time_planner/screens/planner_screen.dart';
 import 'package:travel_time_planner/screens/registration_screen.dart';
 import 'package:travel_time_planner/screens/splash_screen.dart';
+import 'package:travel_time_planner/screens/trip_creation_screen.dart';
 import 'package:travel_time_planner/screens/welcome_screen.dart';
 
 void main() {
@@ -93,7 +94,7 @@ void main() {
     expect(
       tester
           .widget<TextFormField>(
-            find.byKey(const Key('planner-destination-field')),
+            find.byKey(const Key('trip-destination-field')),
           )
           .controller
           ?.text,
@@ -109,16 +110,75 @@ void main() {
     );
     await tester.tap(find.text('Kyoto'));
     await tester.pumpAndSettle();
-    expect(find.byType(PlannerScreen), findsOneWidget);
+    expect(find.byType(TripCreationScreen), findsOneWidget);
     expect(
       tester
           .widget<TextFormField>(
-            find.byKey(const Key('planner-destination-field')),
+            find.byKey(const Key('trip-destination-field')),
           )
           .controller
           ?.text,
       'Kyoto',
     );
+  });
+
+  testWidgets('trip creation validates fields and updates upcoming trips', (
+    tester,
+  ) async {
+    final tripStore = TripStore();
+    var tripCreated = false;
+    addTearDown(tripStore.dispose);
+    await tester.pumpWidget(
+      TripStoreScope(
+        store: tripStore,
+        child: MaterialApp(
+          home: Scaffold(
+            body: TripCreationScreen(onTripCreated: () => tripCreated = true),
+          ),
+        ),
+      ),
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('create-trip-button')));
+    await tester.tap(find.byKey(const Key('create-trip-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Trip name is required.'), findsOneWidget);
+    expect(find.text('Starting location is required.'), findsOneWidget);
+    expect(find.text('Destination is required.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('trip-name-field')),
+      'Japan Holiday',
+    );
+    await tester.enterText(find.byKey(const Key('trip-origin-field')), 'Home');
+    await tester.enterText(
+      find.byKey(const Key('trip-destination-field')),
+      'Kyoto',
+    );
+    tester.testTextInput.hide();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('create-trip-button')));
+    await tester.tap(find.byKey(const Key('create-trip-button')));
+    await tester.pumpAndSettle();
+
+    expect(tripCreated, isTrue);
+    expect(tripStore.trips, hasLength(1));
+    expect(tripStore.trips.single.name, 'Japan Holiday');
+    expect(tripStore.trips.single.origin, 'Home');
+    expect(tripStore.trips.single.destination, 'Kyoto');
+
+    await tester.pumpWidget(
+      TripStoreScope(
+        store: tripStore,
+        child: const MaterialApp(home: AppShell()),
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Japan Holiday'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Japan Holiday'), findsOneWidget);
   });
 
   testWidgets(
@@ -141,10 +201,7 @@ void main() {
       await tester.enterText(searchField, 'can');
       expect(tester.widget<TextField>(searchField).controller?.text, 'can');
       await tester.pump();
-      expect(
-        find.text('1 place found'),
-        findsOneWidget,
-      );
+      expect(find.text('1 place found'), findsOneWidget);
       expect(find.text('Banff'), findsOneWidget);
       expect(find.text('Kyoto'), findsNothing);
 

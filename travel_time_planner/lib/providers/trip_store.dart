@@ -9,8 +9,16 @@ class TripStore extends ChangeNotifier {
 
   List<TravelTrip> get upcomingTrips {
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
     final upcoming =
-        _trips.where((trip) => !trip.departureAt.isBefore(now)).toList()..sort(
+        _trips.where((trip) {
+          final departureDate = DateTime(
+            trip.departureAt.year,
+            trip.departureAt.month,
+            trip.departureAt.day,
+          );
+          return !departureDate.isBefore(today);
+        }).toList()..sort(
           (first, second) => first.departureAt.compareTo(second.departureAt),
         );
     return List.unmodifiable(upcoming);
