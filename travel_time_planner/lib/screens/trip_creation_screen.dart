@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/travel_trip.dart';
+import '../models/transport_mode.dart';
 import '../providers/trip_store.dart';
 import '../utils/form_validators.dart';
 
@@ -30,6 +31,7 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
   late DateTime _returnDate = _dateOnly(
     _departureAt.add(const Duration(days: 3)),
   );
+  TransportMode _transportMode = TransportMode.flight;
 
   DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
@@ -184,6 +186,7 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
         departureAt: _departureAt,
         arrivalAt: _arrivalAt,
         returnDate: _returnDate,
+        transportMode: _transportMode,
       ),
     );
     widget.onTripCreated();
@@ -293,6 +296,25 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 18),
+                Text('Transportation', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: TransportMode.values.map((mode) {
+                    return ChoiceChip(
+                      key: Key('transport-mode-${mode.name}'),
+                      avatar: Icon(_transportIcon(mode), size: 18),
+                      label: Text(mode.label),
+                      selected: _transportMode == mode,
+                      onSelected: (_) => setState(() {
+                        _transportMode = mode;
+                      }),
+                      showCheckmark: false,
+                    );
+                  }).toList(),
+                ),
                 const SizedBox(height: 12),
                 _DatePickerField(
                   key: const Key('trip-return-date'),
@@ -319,6 +341,14 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
     );
   }
 }
+
+IconData _transportIcon(TransportMode mode) => switch (mode) {
+  TransportMode.bus => Icons.directions_bus_rounded,
+  TransportMode.train => Icons.train_rounded,
+  TransportMode.flight => Icons.flight_rounded,
+  TransportMode.car => Icons.directions_car_rounded,
+  TransportMode.bike => Icons.pedal_bike_rounded,
+};
 
 class _DatePickerField extends StatelessWidget {
   const _DatePickerField({

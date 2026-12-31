@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:travel_time_planner/app.dart';
+import 'package:travel_time_planner/models/transport_mode.dart';
 import 'package:travel_time_planner/providers/trip_store.dart';
 import 'package:travel_time_planner/screens/app_shell.dart';
 import 'package:travel_time_planner/screens/dashboard_screen.dart';
@@ -125,6 +126,13 @@ void main() {
   testWidgets('trip creation validates fields and updates upcoming trips', (
     tester,
   ) async {
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    tester.view
+      ..physicalSize = const Size(800, 1000)
+      ..devicePixelRatio = 1;
     final tripStore = TripStore();
     var tripCreated = false;
     addTearDown(tripStore.dispose);
@@ -140,8 +148,6 @@ void main() {
     );
 
     expect(find.text('2 hours 0 minutes'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -180));
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-trip-button')));
     await tester.pumpAndSettle();
     expect(find.text('Trip name is required.'), findsOneWidget);
@@ -159,7 +165,11 @@ void main() {
     );
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    for (final mode in TransportMode.values) {
+      expect(find.byKey(Key('transport-mode-${mode.name}')), findsOneWidget);
+    }
+    await tester.ensureVisible(find.byKey(const Key('transport-mode-train')));
+    await tester.tap(find.byKey(const Key('transport-mode-train')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-trip-button')));
     await tester.pumpAndSettle();
@@ -169,6 +179,7 @@ void main() {
     expect(tripStore.trips.single.name, 'Japan Holiday');
     expect(tripStore.trips.single.origin, 'Home');
     expect(tripStore.trips.single.destination, 'Kyoto');
+    expect(tripStore.trips.single.transportMode, TransportMode.train);
     expect(
       tripStore.trips.single.arrivalAt.isAfter(
         tripStore.trips.single.departureAt,

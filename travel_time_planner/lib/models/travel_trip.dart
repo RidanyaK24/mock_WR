@@ -1,3 +1,5 @@
+import 'transport_mode.dart';
+
 class TravelTrip {
   const TravelTrip({
     required this.id,
@@ -7,6 +9,7 @@ class TravelTrip {
     required this.departureAt,
     required this.arrivalAt,
     required this.returnDate,
+    this.transportMode = TransportMode.flight,
   });
 
   final String id;
@@ -16,6 +19,7 @@ class TravelTrip {
   final DateTime departureAt;
   final DateTime arrivalAt;
   final DateTime returnDate;
+  final TransportMode transportMode;
 
   Duration get travelDuration => arrivalAt.difference(departureAt);
 
