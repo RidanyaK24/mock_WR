@@ -139,7 +139,8 @@ void main() {
       ),
     );
 
-    await tester.ensureVisible(find.byKey(const Key('create-trip-button')));
+    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-trip-button')));
     await tester.pumpAndSettle();
     expect(find.text('Trip name is required.'), findsOneWidget);
@@ -157,7 +158,8 @@ void main() {
     );
     tester.testTextInput.hide();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('create-trip-button')));
+    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('create-trip-button')));
     await tester.pumpAndSettle();
 
@@ -166,6 +168,12 @@ void main() {
     expect(tripStore.trips.single.name, 'Japan Holiday');
     expect(tripStore.trips.single.origin, 'Home');
     expect(tripStore.trips.single.destination, 'Kyoto');
+    expect(
+      tripStore.trips.single.arrivalAt.isAfter(
+        tripStore.trips.single.departureAt,
+      ),
+      isTrue,
+    );
 
     await tester.pumpWidget(
       TripStoreScope(
@@ -179,6 +187,76 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Japan Holiday'), findsOneWidget);
+  });
+
+  testWidgets('departure and arrival pickers enforce date ordering', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: TripCreationScreen(onTripCreated: () {})),
+      ),
+    );
+
+    expect(find.text('Departure'), findsOneWidget);
+    expect(find.text('Arrival'), findsOneWidget);
+    expect(find.text('Return date'), findsOneWidget);
+    final today = DateTime.now();
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    final localizations = MaterialLocalizations.of(
+      tester.element(find.byKey(const Key('trip-departure-date'))),
+    );
+    final departureValue = tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byKey(const Key('trip-departure-date')),
+            matching: find.byType(Text),
+          ),
+        )
+        .last
+        .data!;
+    expect(departureValue, contains(localizations.formatMediumDate(tomorrow)));
+    expect(
+      departureValue,
+      contains(
+        localizations.formatTimeOfDay(const TimeOfDay(hour: 9, minute: 0)),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('trip-departure-date')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('trip-arrival-date')));
+    await tester.tap(find.byKey(const Key('trip-arrival-date')));
+    await tester.pumpAndSettle();
+    final arrivalPicker = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    expect(arrivalPicker.firstDate.year, tomorrow.year);
+    expect(arrivalPicker.firstDate.month, tomorrow.month);
+    expect(arrivalPicker.firstDate.day, tomorrow.day);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimePickerDialog), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('trip-return-date')));
+    await tester.tap(find.byKey(const Key('trip-return-date')));
+    await tester.pumpAndSettle();
+    final returnPicker = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    final minimumReturnDate = tomorrow.add(const Duration(days: 1));
+    expect(returnPicker.firstDate.year, minimumReturnDate.year);
+    expect(returnPicker.firstDate.month, minimumReturnDate.month);
+    expect(returnPicker.firstDate.day, minimumReturnDate.day);
   });
 
   testWidgets(

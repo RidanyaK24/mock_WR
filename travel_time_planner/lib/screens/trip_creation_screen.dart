@@ -25,13 +25,19 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
   late final _destinationController = TextEditingController(
     text: widget.initialDestination,
   );
-  late DateTime _departureDate = _dateOnly(
-    DateTime.now().add(const Duration(days: 1)),
+  late DateTime _departureAt = _defaultDeparture();
+  late DateTime _arrivalAt = _departureAt.add(const Duration(hours: 2));
+  late DateTime _returnDate = _dateOnly(
+    _departureAt.add(const Duration(days: 3)),
   );
-  late DateTime _returnDate = _departureDate.add(const Duration(days: 3));
 
   DateTime _dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
+
+  DateTime _defaultDeparture() {
+    final today = DateTime.now();
+    return DateTime(today.year, today.month, today.day + 1, 9);
+  }
 
   @override
   void dispose() {
@@ -41,27 +47,100 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
     super.dispose();
   }
 
-  Future<void> _chooseDepartureDate() async {
+  DateTime get _minimumReturnDate {
+    final dayAfterDeparture = _dateOnly(_departureAt)
+        .add(const Duration(days: 1));
+    final arrivalDate = _dateOnly(_arrivalAt);
+    return arrivalDate.isAfter(dayAfterDeparture)
+        ? arrivalDate
+        : dayAfterDeparture;
+  }
+
+  Future<void> _chooseDepartureDateTime() async {
     final today = _dateOnly(DateTime.now());
-    final selected = await showDatePicker(
+    final selectedDate = await showDatePicker(
       context: context,
-      initialDate: _departureDate.isBefore(today) ? today : _departureDate,
+      initialDate: _dateOnly(_departureAt).isBefore(today)
+          ? today
+          : _dateOnly(_departureAt),
       firstDate: today,
       lastDate: today.add(const Duration(days: 3649)),
     );
-    if (selected == null || !mounted) return;
+    if (selectedDate == null || !mounted) return;
 
-    final departure = _dateOnly(selected);
+    final selectedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_departureAt),
+    );
+    if (selectedTime == null || !mounted) return;
+
+    final departure = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+    if (!departure.isAfter(DateTime.now())) {
+      _showDateError('Departure must be in the future.');
+      return;
+    }
+
     setState(() {
-      _departureDate = departure;
-      if (!_returnDate.isAfter(departure)) {
-        _returnDate = departure.add(const Duration(days: 1));
+      _departureAt = departure;
+      if (!_arrivalAt.isAfter(departure)) {
+        _arrivalAt = departure.add(const Duration(hours: 2));
+      }
+      if (_returnDate.isBefore(_minimumReturnDate)) {
+        _returnDate = _minimumReturnDate;
+      }
+    });
+  }
+
+  Future<void> _chooseArrivalDateTime() async {
+    final firstArrivalDate = _dateOnly(_departureAt);
+    final lastArrivalDate = _dateOnly(
+      DateTime.now().add(const Duration(days: 3649)),
+    );
+    final currentArrivalDate = _dateOnly(_arrivalAt);
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: currentArrivalDate.isBefore(firstArrivalDate)
+          ? firstArrivalDate
+          : currentArrivalDate,
+      firstDate: firstArrivalDate,
+      lastDate: lastArrivalDate,
+    );
+    if (selectedDate == null || !mounted) return;
+
+    final selectedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_arrivalAt),
+    );
+    if (selectedTime == null || !mounted) return;
+
+    final arrival = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      selectedTime.hour,
+      selectedTime.minute,
+    );
+    if (!arrival.isAfter(_departureAt)) {
+      _showDateError('Arrival must be after departure.');
+      return;
+    }
+
+    setState(() {
+      _arrivalAt = arrival;
+      if (_returnDate.isBefore(_minimumReturnDate)) {
+        _returnDate = _minimumReturnDate;
       }
     });
   }
 
   Future<void> _chooseReturnDate() async {
-    final firstReturnDate = _departureDate.add(const Duration(days: 1));
+    final firstReturnDate = _minimumReturnDate;
     final selected = await showDatePicker(
       context: context,
       initialDate: _returnDate.isBefore(firstReturnDate)
@@ -75,29 +154,35 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
     setState(() => _returnDate = _dateOnly(selected));
   }
 
+  void _showDateError(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   void _createTrip() {
     if (!_formKey.currentState!.validate()) return;
-    if (!_returnDate.isAfter(_departureDate)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Return date must be after departure.')),
-      );
+    if (!_departureAt.isAfter(DateTime.now())) {
+      _showDateError('Departure must be in the future.');
+      return;
+    }
+    if (!_arrivalAt.isAfter(_departureAt)) {
+      _showDateError('Arrival must be after departure.');
+      return;
+    }
+    if (_returnDate.isBefore(_dateOnly(_arrivalAt))) {
+      _showDateError('Return date cannot be before arrival.');
       return;
     }
 
-    final departureAt = DateTime(
-      _departureDate.year,
-      _departureDate.month,
-      _departureDate.day,
-      9,
-    );
     TripStoreScope.of(context).addTrip(
       TravelTrip(
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
         origin: _originController.text.trim(),
         destination: _destinationController.text.trim(),
-        departureAt: departureAt,
-        arrivalAt: departureAt.add(const Duration(hours: 2)),
+        departureAt: _departureAt,
+        arrivalAt: _arrivalAt,
         returnDate: _returnDate,
       ),
     );
@@ -117,7 +202,7 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
           Text('Plan a trip', style: theme.textTheme.headlineSmall),
           const SizedBox(height: 8),
           Text(
-            'Add the essentials now. You can refine the timing next.',
+            'Choose your route and the times you want to travel.',
             style: theme.textTheme.bodyLarge?.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -170,10 +255,22 @@ class _TripCreationScreenState extends State<TripCreationScreen> {
                 const SizedBox(height: 22),
                 _DatePickerField(
                   key: const Key('trip-departure-date'),
-                  label: 'Departure date',
-                  formattedDate: localizations.formatMediumDate(_departureDate),
+                  label: 'Departure',
+                  formattedDate:
+                      '${localizations.formatMediumDate(_departureAt)} '
+                      '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(_departureAt))}',
                   icon: Icons.flight_takeoff_rounded,
-                  onPressed: _chooseDepartureDate,
+                  onPressed: _chooseDepartureDateTime,
+                ),
+                const SizedBox(height: 12),
+                _DatePickerField(
+                  key: const Key('trip-arrival-date'),
+                  label: 'Arrival',
+                  formattedDate:
+                      '${localizations.formatMediumDate(_arrivalAt)} '
+                      '${localizations.formatTimeOfDay(TimeOfDay.fromDateTime(_arrivalAt))}',
+                  icon: Icons.flight_land_rounded,
+                  onPressed: _chooseArrivalDateTime,
                 ),
                 const SizedBox(height: 12),
                 _DatePickerField(
